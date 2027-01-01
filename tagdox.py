@@ -24,6 +24,23 @@ from tkinter import ttk
 # from tkinter import Text, Variable
 import tkinter.messagebox
 from tkinter import filedialog
+
+if __name__ == '__main__':
+    from multiprocessing import freeze_support
+    freeze_support()
+
+    from codes.logic.single_instance import acquire_instance_lock
+
+    # 在加载配置之前占用实例锁。模块级引用保证主程序退出时才释放。
+    try:
+        _instance_lock = acquire_instance_lock()
+    except OSError as exc:
+        tkinter.messagebox.showerror('Tagdox', f'无法检查程序是否已运行：{exc}')
+        raise SystemExit(1)
+    if _instance_lock is None:
+        tkinter.messagebox.showinfo('Tagdox', '标签文库已运行，请使用已打开的窗口。')
+        raise SystemExit(0)
+
 # from tkinter import font
 # from tkinter.constants import INSERT
 import windnd  # 用于拖拽
